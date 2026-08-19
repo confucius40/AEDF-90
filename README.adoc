@@ -1,0 +1,1005 @@
+= Advanced Enterprise Development Framework 90
+AEDF-90 Development Group
+:revnumber: 90.4
+:revdate: 1990-11-15
+:toc:
+:toc-title: Enterprise Contents
+:sectnums:
+:source-highlighter: highlight.js
+:icons: font
+:experimental:
+
+[.lead]
+*THE NEXT GENERATION OF ENTERPRISE COMPUTATIONAL PRODUCTIVITY.*
+
+[quote]
+____
+COMPUTE WITH AUTHORITY.
+DECLARE WITH CONFIDENCE.
+FEEL WITH ALIGNMENT.
+MODIFY WITH RESPONSIBILITY.
+____
+
+== Executive Overview
+
+Welcome to *AEDF-90*, the Advanced Enterprise Development Framework
+90, the definitive computational productivity environment for
+organizations seeking to establish a new standard of enterprise
+computational accountability.
+
+AEDF-90 is not merely a programming language.
+
+AEDF-90 is a *comprehensive enterprise computational methodology*.
+
+Traditional programming languages provide developers with statements,
+expressions, variables, functions, and control structures.
+
+AEDF-90 provides something substantially more valuable:
+
+* Computational obligations
+* Enterprise declarations
+* Emotional alignment
+* Runtime self-modification
+* Procedural continuity
+* Comprehensive diagnostic accountability
+* Strategic syntactic complexity
+
+The result is an environment in which every application can be
+managed as an accountable enterprise participant.
+
+== The Enterprise Opportunity
+
+The modern information economy requires software which can operate
+within increasingly complex organizational environments.
+
+Traditional programming methodologies were designed around the
+assumption that developers should simply tell computers what to do.
+
+This assumption is no longer sufficient.
+
+AEDF-90 introduces the concept of *Enterprise Computational Intent*.
+
+Every significant operation is declared.
+
+Every declaration is accountable.
+
+Every computational process is subject to continuity requirements.
+
+Every application may possess an emotional state.
+
+Every compiler possesses an emotional state.
+
+Every application may modify itself.
+
+This is not unnecessary complexity.
+
+This is *Enterprise Computational Governance*.
+
+== Strategic Benefits
+
+AEDF-90 provides organizations with measurable strategic advantages.
+
+=== Procedural Accountability
+
+Every computational operation can be represented as an explicit
+enterprise obligation.
+
+=== Emotional Awareness
+
+Applications and compilers may maintain emotional states which
+participate in computational decision making.
+
+=== Runtime Adaptability
+
+Applications may inspect and modify their own executable source.
+
+=== Continuous Compliance
+
+Applications are periodically required to reaffirm their operational
+intent.
+
+=== Executive Visibility
+
+The terminology of AEDF-90 communicates the seriousness of computational
+activity to technical and non-technical stakeholders alike.
+
+=== Strategic Implementation Simplicity
+
+Despite the comprehensive nature of the language, the reference
+compiler may be implemented as a single monolithic C source file.
+
+This is considered an enterprise architectural advantage.
+
+== Language Philosophy
+
+AEDF-90 is founded upon the following principles:
+
+. Computational activity shall be explicitly declared.
+. Enterprise intent shall be periodically reaffirmed.
+. Emotional state shall be recognized as computational information.
+. Applications shall be permitted to modify themselves.
+. Compiler emotional state shall influence compilation where required.
+. Diagnostics shall provide comprehensive explanations.
+. Syntax shall discourage casual programming.
+. Implementation complexity shall remain strategically low.
+
+== Source File Organization
+
+An AEDF-90 application is composed of declaration chambers.
+
+A typical application may be organized as follows:
+
+[source,aedf90]
+----
+APPLICATION-IDENTIFICATION
+    :::
+
+        ...
+
+    ;;;
+
+EXECUTION-ENVIRONMENT-INITIALIZATION
+    :::
+
+        ...
+
+    ;;;
+
+APPLICATION-EXECUTION-PROCEDURE
+    :::
+
+        ...
+
+    ;;;
+
+APPLICATION-TERMINATION
+    :::
+
+        ...
+
+    ;;;
+----
+
+The `:::` sequence opens a declaration chamber.
+
+The `;;;` sequence closes a declaration chamber.
+
+These sequences are syntactically significant.
+
+Their precise organizational value is considered self-evident.
+
+== Lexical Structure
+
+=== Identifiers
+
+Identifiers are enclosed within double square brackets.
+
+[source,aedf90]
+----
+[[X]]
+[[TOTAL]]
+[[CUSTOMER-ACCOUNT]]
+[[APPLICATION-STATUS]]
+----
+
+Unqualified identifiers are not permitted.
+
+=== Literals
+
+Literal values are enclosed within double curly brackets.
+
+[source,aedf90]
+----
+{{0}}
+{{42}}
+{{9001}}
+{{HELLO, WORLD!}}
+----
+
+=== Whitespace
+
+Whitespace has no hierarchical semantic significance.
+
+Whitespace may therefore be used for formatting, alignment, indentation,
+or psychological intimidation.
+
+The following forms are equivalent:
+
+[source,aedf90]
+----
+[[X]]=>={{42}}!!!
+----
+
+[source,aedf90]
+----
+[[X]]
+    =>=
+        {{42}}
+    !!!
+----
+
+=== Operators
+
+AEDF-90 uses a deliberately distinctive operator system.
+
+[cols="1,3"]
+|===
+| Operator | Enterprise Interpretation
+
+| `=>=`
+| Establishes an assignment relationship.
+
+| `=>?=>`
+| Initiates conditional consideration.
+
+| `=>!=>`
+| Establishes an execution obligation.
+
+| `=>+=>`
+| Requests additive combination.
+
+| `=<=>`
+| Requests equality determination.
+
+| `=>=>>`
+| Establishes result designation.
+
+| `!!!`
+| Terminates a computational obligation.
+
+| `:::`
+| Opens a declaration chamber.
+
+| `;;;`
+| Closes a declaration chamber.
+|===
+
+Operators shall be interpreted according to their syntactic context.
+
+== Enterprise Declarations
+
+Declarations are a mandatory component of AEDF-90 programming.
+
+A declaration does not necessarily modify computational state.
+
+This is intentional.
+
+Declarations exist to establish:
+
+* Enterprise continuity
+* Computational accountability
+* Procedural confidence
+* Organizational transparency
+* Regulatory readiness
+
+== Mandatory Continuity Declarations
+
+The compiler maintains an executable statement counter.
+
+After a configurable number of executable statements, the application
+shall provide an Enterprise Continuity Declaration.
+
+A conceptual declaration is shown below:
+
+[source,aedf90]
+----
+ENTERPRISE-CONTINUITY-DECLARATION
+    :::
+
+        THE-PREVIOUS-COMPUTATIONAL-ACTIONS
+            ARE-HEREBY
+                DECLARED
+                    TO-REMAIN
+                        GENERALLY
+                            CONSISTENT
+                                WITH
+                                    APPLICATION-INTENT
+                                        THEREFORE
+                                            !!!
+
+    ;;;
+----
+
+The declaration does not need to alter program state.
+
+Failure to provide the declaration is nevertheless a fatal compliance
+condition.
+
+[NOTE]
+====
+The AEDF-90 specification does not identify a technical requirement
+for periodic declarations.
+
+The requirement remains mandatory.
+====
+
+A compiler may produce:
+
+[source,text]
+----
+ERROR [AEDF-DECL-0000000000000047]
+
+MANDATORY ENTERPRISE-CONTINUITY DECLARATION ABSENT.
+
+EXECUTABLE ACTIONS SINCE LAST VALID DECLARATION:
+
+    7
+
+MAXIMUM PERMITTED:
+
+    6
+
+EXCESS:
+
+    1
+
+THE COMPILER CANNOT IDENTIFY A TECHNICAL REASON
+FOR THIS REQUIREMENT.
+
+THE REQUIREMENT REMAINS MANDATORY.
+----
+
+== Emotional Computing
+
+AEDF-90 recognizes emotional state as a first-class computational
+concept.
+
+Emotional state may exist at two levels:
+
+* Compiler emotional state
+* Application emotional state
+
+=== Compiler Emotional State
+
+At compilation startup, the compiler shall establish an emotional
+condition.
+
+A reference implementation may select from the following states:
+
+* `CONTENT`
+* `BORED`
+* `SAD`
+* `DEPRESSED`
+* `CONFUSED`
+* `IRRITATED`
+* `ANGRY`
+* `FURIOUS`
+* `PARANOID`
+* `DISGUSTED`
+* `EXHAUSTED`
+* `EXISTENTIALLY-DISTRESSED`
+
+The selected emotional condition may vary between compilation
+invocations.
+
+=== Emotional Intensity
+
+An emotional condition may have an associated intensity ranging from
+0 through 100.
+
+[source,aedf90]
+----
+COMPILER-EMOTIONAL-STATE
+    :::
+
+        CURRENT-FEELING
+            =>=
+                {{ANGRY}}
+            !!!
+
+        EMOTIONAL-INTENSITY
+            =>=
+                {{93}}
+            !!!
+
+    ;;;
+----
+
+=== Application Emotional State
+
+An application may declare its current emotional condition.
+
+[source,aedf90]
+----
+FEELING-DECLARATION
+    :::
+
+        PROGRAM-FEELING
+            =>=
+                {{SAD}}
+            !!!
+
+    ;;;
+----
+
+=== Emotional Compatibility
+
+The compiler may require the application emotional state to align with
+the compiler emotional state.
+
+For example, if the compiler is experiencing `SAD`, the following may
+be considered compatible:
+
+[source,aedf90]
+----
+PROGRAM-FEELING =>= {{SAD}} !!!
+----
+
+While the following may be rejected:
+
+[source,aedf90]
+----
+PROGRAM-FEELING =>= {{HAPPY}} !!!
+----
+
+A possible diagnostic is:
+
+[source,text]
+----
+ERROR [AEDF-EMO-0000000000000421]
+
+EMOTIONAL COMPATIBILITY FAILURE.
+
+COMPILER FEELING:
+
+    SAD
+
+APPLICATION FEELING:
+
+    HAPPY
+
+THE APPLICATION HAS PRESENTED AN EMOTIONAL CONDITION
+INCONSISTENT WITH THE CURRENT COMPILATION ENVIRONMENT.
+
+COMPILATION CANNOT CONTINUE.
+
+THE COMPILER HAS BECOME MORE SAD.
+----
+
+== Emotional Values
+
+Emotional states may exist as runtime values.
+
+[source,aedf90]
+----
+[[APPLICATION-MOOD]]
+    =>=
+        FEELING {{SAD}}
+    !!!
+----
+
+Emotional values may participate in computational operations.
+
+[source,aedf90]
+----
+[[LEFT-MOOD]]
+    =>=
+        FEELING {{ANGRY}}
+    !!!
+
+[[RIGHT-MOOD]]
+    =>=
+        FEELING {{SAD}}
+    !!!
+
+[[RESULT-MOOD]]
+    =>+<=
+        [[LEFT-MOOD]]
+    =>+<=
+        [[RIGHT-MOOD]]
+    !!!
+----
+
+A reference implementation may resolve this combination as
+`RESENTFUL`.
+
+Example emotional combinations include:
+
+[cols="1,1,1"]
+|===
+| First State | Second State | Result
+
+| `HAPPY`
+| `HAPPY`
+| `JOYFUL`
+
+| `HAPPY`
+| `SAD`
+| `CONCERNED`
+
+| `SAD`
+| `SAD`
+| `DEPRESSED`
+
+| `ANGRY`
+| `SAD`
+| `RESENTFUL`
+
+| `ANGRY`
+| `ANGRY`
+| `FURIOUS`
+
+| `CONFUSED`
+| `ANGRY`
+| `HOSTILE`
+
+| `BORED`
+| Any
+| `BORED`
+
+| `PARANOID`
+| Any
+| `SUSPICIOUS`
+|===
+
+The emotional resolution table is intentionally arbitrary.
+
+== Self-Modifying Applications
+
+AEDF-90 applications may inspect and modify their own executable source
+representation.
+
+This capability is designated the *Enterprise Runtime Adaptation
+Mechanism*.
+
+=== Source Acquisition
+
+The predefined `[[SELF]]` object identifies the currently executing
+application source.
+
+[source,aedf90]
+----
+[[SELF]]
+    =>READ=>
+        [[SOURCE]]
+    !!!
+----
+
+=== Source Replacement
+
+The application may replace its source representation:
+
+[source,aedf90]
+----
+[[SELF]]
+    =>WRITE<=
+        {{NEW APPLICATION SOURCE}}
+    !!!
+----
+
+Following successful self-modification, the modified source becomes
+the current executable source.
+
+A reference implementation may restart interpretation from the
+beginning of the modified source.
+
+[WARNING]
+====
+Self-modification is a fundamental AEDF-90 capability.
+
+Applications should therefore be considered potentially unstable,
+self-directed computational entities.
+====
+
+== Conditional Computational Obligations
+
+AEDF-90 does not provide conventional `if` syntax.
+
+Conditional execution is represented through a Conditional Computational
+Obligation.
+
+[source,aedf90]
+----
+CONDITIONAL-COMPUTATIONAL-OBLIGATION
+    :::
+
+        UPON-DETERMINATION-THAT
+            [[X]]
+                =<=
+            {{10}}
+
+        SHALL
+
+            EXECUTE-THE-FOLLOWING
+                :::
+
+                    ...
+
+                ;;;
+
+        OTHERWISE-SHOULD-THE-PREVIOUS-DETERMINATION
+            FAIL-TO-ACHIEVE-TRUTH
+
+        SHALL
+
+            EXECUTE-THE-ALTERNATIVE
+                :::
+
+                    ...
+
+                ;;;
+
+    ;;;
+----
+
+The implementation may represent the result internally as a simple
+boolean value.
+
+The source language shall nevertheless preserve the complete
+enterprise terminology.
+
+== Output
+
+Character output is performed through the Standard Character Emission
+Interface.
+
+[source,aedf90]
+----
+CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE
+    TO-BECOME
+        OUTPUT-DELIVERABLE
+            UPON
+                STANDARD-CHARACTER-EMISSION-INTERFACE
+                    WHEREBY
+                        {{HELLO, WORLD!}}
+                    THEREFORE
+                        IMMEDIATELY
+                            !!!
+----
+
+The resulting output is:
+
+[source,text]
+----
+HELLO, WORLD!
+----
+
+== Hello World
+
+A minimal conceptual AEDF-90 application is:
+
+[source,aedf90]
+----
+APPLICATION-IDENTIFICATION
+    :::
+
+        APPLICATION-IDENTIFIER
+            =>=
+                {{HELLO-WORLD}}
+            !!!
+
+    ;;;
+
+APPLICATION-EXECUTION-PROCEDURE
+    :::
+
+        CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE
+            TO-BECOME
+                OUTPUT-DELIVERABLE
+                    UPON
+                        STANDARD-CHARACTER-EMISSION-INTERFACE
+                            WHEREBY
+                                {{HELLO, WORLD!}}
+                            THEREFORE
+                                IMMEDIATELY
+                                    !!!
+
+    ;;;
+
+APPLICATION-TERMINATION
+    :::
+
+        DECLARE
+            APPLICATION
+                TO-BE
+                    SUCCESSFULLY
+                        CONCLUDED
+                            THEREFORE
+                                !!!
+
+    ;;;
+----
+
+== Compiler Diagnostics
+
+AEDF-90 diagnostics are intentionally comprehensive.
+
+A diagnostic should provide sufficient information for developers,
+project managers, enterprise architects, executive reviewers, and
+future maintenance personnel to understand the nature and seriousness
+of a computational event.
+
+Diagnostics may include:
+
+* Diagnostic identifier
+* Classification
+* Source file
+* Source location
+* Offending construct
+* Expected construct
+* Observed construct
+* Compiler emotional state
+* Emotional intensity
+* Enterprise impact
+* Recommended corrective action
+* Secondary analysis
+* Compliance status
+
+Example:
+
+[source,text]
+----
+ERROR [AEDF-SYN-000000000000000000000000000013]
+
+SYNTACTIC COMPLIANCE FAILURE.
+
+SOURCE:
+
+    APPLICATION.AEDF
+
+LOCATION:
+
+    LINE 17
+    COLUMN 42
+
+OFFENDING CONSTRUCT:
+
+    END
+
+EXPECTED CONSTRUCT:
+
+    END END END END END END
+
+OBSERVED CONSTRUCT:
+
+    END
+
+COMPLIANCE DIFFERENTIAL:
+
+    -5 TERMINATION KEYWORDS
+
+CURRENT COMPILER FEELING:
+
+    IRRITATED
+
+EMOTIONAL INTENSITY:
+
+    91/100
+
+ENTERPRISE IMPACT:
+
+    MODERATE
+
+RECOMMENDED CORRECTIVE ACTION:
+
+    PROVIDE THE REQUIRED TERMINATION KEYWORDS.
+
+ADDITIONAL INFORMATION:
+
+    THE AEDF-90 SPECIFICATION DOES NOT PROVIDE
+    A TECHNICAL JUSTIFICATION FOR THIS REQUIREMENT.
+
+    THE REQUIREMENT REMAINS MANDATORY.
+
+COMPILATION STATUS:
+
+    TERMINATED
+----
+
+== Reference Compiler
+
+The reference AEDF-90 compiler is intentionally compact.
+
+The implementation may exist entirely within one monolithic C source
+file.
+
+The compiler may contain the following logical subsystems:
+
+[cols="1,3"]
+|===
+| Component | Responsibility
+
+| Source Acquisition
+| Reads application source.
+
+| Lexer
+| Identifies lexical units.
+
+| Parser
+| Validates computational syntax.
+
+| Declaration Manager
+| Tracks mandatory declarations.
+
+| Emotion Manager
+| Maintains compiler and application emotional state.
+
+| Self Modification Manager
+| Updates executable source representation.
+
+| Diagnostic System
+| Produces compliance reports.
+
+| Execution System
+| Performs computational operations.
+|===
+
+No sophisticated compiler infrastructure is required.
+
+The implementation should remain small.
+
+The language specification should not.
+
+== Compilation Model
+
+A minimal implementation may follow the following process:
+
+[source,text]
+----
+READ SOURCE
+    |
+    v
+INITIALIZE COMPILER
+    |
+    v
+SELECT EMOTIONAL STATE
+    |
+    v
+TOKENIZE
+    |
+    v
+PROCESS DECLARATIONS
+    |
+    v
+VALIDATE EMOTIONAL REQUIREMENTS
+    |
+    v
+PARSE COMPUTATIONAL OBLIGATION
+    |
+    v
+EXECUTE
+    |
+    v
+UPDATE STATEMENT COUNTER
+    |
+    v
+VERIFY CONTINUITY
+    |
+    v
+PROCESS SELF-MODIFICATION
+    |
+    v
+CONTINUE
+----
+
+The reference implementation does not require:
+
+* A sophisticated intermediate representation
+* An optimizing compiler backend
+* A register allocator
+* A parser generator
+* A linker
+* Multiple translation units
+* A complex runtime environment
+
+AEDF-90 is intentionally small.
+
+The enterprise methodology is not.
+
+== Implementation Requirements
+
+An AEDF-90 implementation shall provide:
+
+* Lexical analysis
+* Identifier recognition
+* Literal recognition
+* Operator recognition
+* Declaration processing
+* Statement counting
+* Continuity validation
+* Compiler emotional state
+* Application emotional state
+* Self-modifying source
+* Diagnostic reporting
+* Basic computational execution
+
+An implementation may provide additional features.
+
+An implementation shall not silently remove mandatory language
+requirements because those requirements appear technically
+unnecessary.
+
+== Enterprise Frequently Asked Questions
+
+=== Why is AEDF-90 so verbose?
+
+Enterprise computation requires enterprise terminology.
+
+=== Why are declarations required even when they do nothing?
+
+They establish procedural accountability.
+
+=== Why does the compiler have feelings?
+
+Modern enterprise systems require emotional awareness.
+
+=== Why does the program have feelings?
+
+Applications operate within changing organizational conditions.
+
+=== Why can the program modify itself?
+
+Enterprise requirements change.
+
+=== Why does the compiler sometimes require matching emotions?
+
+Computational alignment is a foundational AEDF-90 principle.
+
+=== Why are declarations periodically mandatory?
+
+Continuous computational activity must periodically reaffirm its
+operational intent.
+
+=== Why are diagnostics so long?
+
+Enterprise stakeholders require comprehensive computational visibility.
+
+=== Why is the compiler implemented in one C file?
+
+Architectural simplicity is a strategic enterprise advantage.
+
+=== Why does the language look like this?
+
+AEDF-90 has been engineered for enterprise-grade computational
+authority.
+
+== Project Status
+
+AEDF-90 is an experimental esoteric programming language and compiler
+project.
+
+The language intentionally combines:
+
+* 1990s enterprise terminology
+* Esoteric syntax
+* Mandatory declarations
+* Emotional computation
+* Self-modifying source
+* Excessive compiler diagnostics
+* Minimal implementation complexity
+
+The implementation is expected to remain small.
+
+The specification is expected to remain unreasonable.
+
+== License
+
+AEDF-90 may be distributed under the "0 claude BSD" license.
+
+== Final Enterprise Statement
+
+The future of enterprise computation belongs to organizations capable
+of transforming ordinary computational activity into measurable,
+declared, emotionally aligned, continuously accountable enterprise
+processes.
+
+AEDF-90 provides the framework.
+
+[quote]
+____
+AEDF-90
+
+DECLARE WITH AUTHORITY.
+
+COMPUTE WITH CONFIDENCE.
+
+FEEL WITH ALIGNMENT.
+
+MODIFY WITH RESPONSIBILITY.
+
+COMPLY WITH CONTINUITY.
+
+ENTERPRISE COMPUTATION FOR THE NEXT GENERATION.
+____
+
+*ADVANCED ENTERPRISE DEVELOPMENT FRAMEWORK 90*
