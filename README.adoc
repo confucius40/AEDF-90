@@ -974,7 +974,7 @@ The specification is expected to remain unreasonable.
 
 == License
 
-AEDF-90 may be distributed under the "0 claude BSD" license.
+AEDF-90 may be distributed under the "WTFPL" license.
 
 == Final Enterprise Statement
 
