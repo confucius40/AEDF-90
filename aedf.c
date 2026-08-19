@@ -1,14 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <time.h>
 #include <ctype.h>
+#include <time.h>
+#include <unistd.h>
 
 #define MAX_SOURCE 1048576
-#define MAX_VARS 128
 #define MAX_NAME 128
 #define MAX_VALUE 1048576
-#define DECLARATION_INTERVAL 6
+#define MAX_OUTPUTS 1024
+#define MAX_OUTPUT_SIZE 1048576
 
 typedef enum {
     MOOD_CONTENT,
@@ -26,146 +27,145 @@ typedef enum {
 } Mood;
 
 typedef struct {
-    char name[MAX_NAME];
-    char *value;
-} Variable;
+    char *text;
+} Output;
 
 typedef struct {
     char *source;
     size_t length;
     size_t pos;
-    Variable vars[MAX_VARS];
-    int var_count;
-    int statements;
-    int declarations;
+
+    char application[MAX_NAME];
+
     Mood compiler_mood;
     Mood program_mood;
     int program_mood_set;
+
+    Output outputs[MAX_OUTPUTS];
+    int output_count;
+
+    int statements;
+    int declarations;
+
+    int terminated;
 } Compiler;
 
 static const char *mood_name(Mood mood)
 {
     switch (mood) {
-        case MOOD_CONTENT: return "CONTENT";
-        case MOOD_BORED: return "BORED";
-        case MOOD_SAD: return "SAD";
-        case MOOD_DEPRESSED: return "DEPRESSED";
-        case MOOD_CONFUSED: return "CONFUSED";
-        case MOOD_IRRITATED: return "IRRITATED";
-        case MOOD_ANGRY: return "ANGRY";
-        case MOOD_FURIOUS: return "FURIOUS";
-        case MOOD_PARANOID: return "PARANOID";
-        case MOOD_DISGUSTED: return "DISGUSTED";
-        case MOOD_EXHAUSTED: return "EXHAUSTED";
-        case MOOD_EXISTENTIALLY_DISTRESSED: return "EXISTENTIALLY-DISTRESSED";
+        case MOOD_CONTENT:
+            return "CONTENT";
+        case MOOD_BORED:
+            return "BORED";
+        case MOOD_SAD:
+            return "SAD";
+        case MOOD_DEPRESSED:
+            return "DEPRESSED";
+        case MOOD_CONFUSED:
+            return "CONFUSED";
+        case MOOD_IRRITATED:
+            return "IRRITATED";
+        case MOOD_ANGRY:
+            return "ANGRY";
+        case MOOD_FURIOUS:
+            return "FURIOUS";
+        case MOOD_PARANOID:
+            return "PARANOID";
+        case MOOD_DISGUSTED:
+            return "DISGUSTED";
+        case MOOD_EXHAUSTED:
+            return "EXHAUSTED";
+        case MOOD_EXISTENTIALLY_DISTRESSED:
+            return "EXISTENTIALLY-DISTRESSED";
     }
 
     return "UNKNOWN";
 }
 
-static const char *mood_alignment(Mood mood)
+static const char *mood_requirement(Mood mood)
 {
     switch (mood) {
-        case MOOD_CONTENT: return "CONTENT";
-        case MOOD_BORED: return "BORED";
-        case MOOD_SAD: return "SAD";
-        case MOOD_DEPRESSED: return "SAD";
-        case MOOD_CONFUSED: return "CONFUSED";
-        case MOOD_IRRITATED: return "ANGRY";
-        case MOOD_ANGRY: return "ANGRY";
-        case MOOD_FURIOUS: return "ANGRY";
-        case MOOD_PARANOID: return "PARANOID";
-        case MOOD_DISGUSTED: return "DISGUSTED";
-        case MOOD_EXHAUSTED: return "SAD";
-        case MOOD_EXISTENTIALLY_DISTRESSED: return "DEPRESSED";
+        case MOOD_CONTENT:
+            return "CONTENT";
+        case MOOD_BORED:
+            return "BORED";
+        case MOOD_SAD:
+            return "SAD";
+        case MOOD_DEPRESSED:
+            return "SAD";
+        case MOOD_CONFUSED:
+            return "CONFUSED";
+        case MOOD_IRRITATED:
+            return "ANGRY";
+        case MOOD_ANGRY:
+            return "ANGRY";
+        case MOOD_FURIOUS:
+            return "ANGRY";
+        case MOOD_PARANOID:
+            return "PARANOID";
+        case MOOD_DISGUSTED:
+            return "DISGUSTED";
+        case MOOD_EXHAUSTED:
+            return "SAD";
+        case MOOD_EXISTENTIALLY_DISTRESSED:
+            return "DEPRESSED";
     }
 
     return "UNKNOWN";
 }
 
-static int mood_compatible(Mood compiler, Mood program)
+static Mood parse_mood(const char *name)
 {
-    const char *required = mood_alignment(compiler);
-    const char *actual = mood_name(program);
+    int i;
 
-    if (!strcmp(required, actual))
-        return 1;
-
-    if (compiler == MOOD_DEPRESSED && program == MOOD_SAD)
-        return 1;
-
-    if (compiler == MOOD_FURIOUS && program == MOOD_ANGRY)
-        return 1;
-
-    if (compiler == MOOD_IRRITATED && program == MOOD_ANGRY)
-        return 1;
-
-    if (compiler == MOOD_EXHAUSTED && program == MOOD_SAD)
-        return 1;
-
-    return 0;
-}
-
-static Mood parse_mood(const char *s)
-{
-    Mood mood;
-
-    for (mood = MOOD_CONTENT; mood <= MOOD_EXISTENTIALLY_DISTRESSED; mood++) {
-        if (!strcmp(s, mood_name(mood)))
-            return mood;
+    for (i = 0; i <= MOOD_EXISTENTIALLY_DISTRESSED; i++) {
+        if (!strcmp(name, mood_name((Mood)i)))
+            return (Mood)i;
     }
 
     return -1;
 }
 
-static char *read_file(const char *path, size_t *length)
+static char *read_file(const char *path, size_t *size)
 {
     FILE *file;
-    char *buffer;
-    long size;
+    char *data;
+    long length;
 
     file = fopen(path, "rb");
+
     if (!file)
         return NULL;
 
     fseek(file, 0, SEEK_END);
-    size = ftell(file);
+    length = ftell(file);
     fseek(file, 0, SEEK_SET);
 
-    if (size < 0 || size >= MAX_SOURCE) {
+    if (length < 0 || length >= MAX_SOURCE) {
         fclose(file);
         return NULL;
     }
 
-    buffer = malloc((size_t)size + 1);
-    if (!buffer) {
+    data = malloc((size_t)length + 1);
+
+    if (!data) {
         fclose(file);
         return NULL;
     }
 
-    if (fread(buffer, 1, (size_t)size, file) != (size_t)size) {
-        free(buffer);
+    if (fread(data, 1, (size_t)length, file) != (size_t)length) {
+        free(data);
         fclose(file);
         return NULL;
     }
 
-    buffer[size] = '\0';
+    data[length] = '\0';
+
     fclose(file);
 
-    *length = (size_t)size;
-    return buffer;
-}
+    *size = (size_t)length;
 
-static int write_file(const char *path, const char *data)
-{
-    FILE *file = fopen(path, "wb");
-
-    if (!file)
-        return 0;
-
-    fwrite(data, 1, strlen(data), file);
-    fclose(file);
-    return 1;
+    return data;
 }
 
 static void skip_space(Compiler *c)
@@ -177,31 +177,34 @@ static void skip_space(Compiler *c)
 
 static int consume(Compiler *c, const char *text)
 {
-    size_t n;
+    size_t length;
 
     skip_space(c);
-    n = strlen(text);
 
-    if (strncmp(c->source + c->pos, text, n))
+    length = strlen(text);
+
+    if (strncmp(c->source + c->pos, text, length))
         return 0;
 
-    c->pos += n;
+    c->pos += length;
+
     return 1;
 }
 
-static int consume_literal(Compiler *c, char **out)
+static int literal(Compiler *c, char **result)
 {
     size_t start;
-    size_t end;
     size_t length;
     char *value;
 
     skip_space(c);
 
-    if (c->source[c->pos] != '{' || c->source[c->pos + 1] != '{')
+    if (c->source[c->pos] != '{' ||
+        c->source[c->pos + 1] != '{')
         return 0;
 
     c->pos += 2;
+
     start = c->pos;
 
     while (c->source[c->pos] &&
@@ -212,10 +215,10 @@ static int consume_literal(Compiler *c, char **out)
     if (!c->source[c->pos])
         return 0;
 
-    end = c->pos;
-    length = end - start;
+    length = c->pos - start;
 
     value = malloc(length + 1);
+
     if (!value)
         return 0;
 
@@ -223,124 +226,51 @@ static int consume_literal(Compiler *c, char **out)
     value[length] = '\0';
 
     c->pos += 2;
-    *out = value;
+
+    *result = value;
 
     return 1;
 }
 
-static int consume_identifier(Compiler *c, char *out, size_t out_size)
+static void diagnostic(Compiler *c, const char *code, const char *message)
 {
-    size_t start;
-    size_t length;
+    fprintf(stderr, "\n");
+    fprintf(stderr, "ERROR [%s]\n\n", code);
 
-    skip_space(c);
-
-    if (c->source[c->pos] != '[' ||
-        c->source[c->pos + 1] != '[')
-        return 0;
-
-    c->pos += 2;
-    start = c->pos;
-
-    while (c->source[c->pos] &&
-           !(c->source[c->pos] == ']' &&
-             c->source[c->pos + 1] == ']'))
-        c->pos++;
-
-    if (!c->source[c->pos])
-        return 0;
-
-    length = c->pos - start;
-
-    if (length >= out_size)
-        return 0;
-
-    memcpy(out, c->source + start, length);
-    out[length] = '\0';
-
-    c->pos += 2;
-    return 1;
-}
-
-static Variable *find_variable(Compiler *c, const char *name)
-{
-    int i;
-
-    for (i = 0; i < c->var_count; i++) {
-        if (!strcmp(c->vars[i].name, name))
-            return &c->vars[i];
-    }
-
-    return NULL;
-}
-
-static int set_variable(Compiler *c, const char *name, const char *value)
-{
-    Variable *var = find_variable(c, name);
-    char *copy;
-
-    copy = malloc(strlen(value) + 1);
-    if (!copy)
-        return 0;
-
-    strcpy(copy, value);
-
-    if (var) {
-        free(var->value);
-        var->value = copy;
-        return 1;
-    }
-
-    if (c->var_count >= MAX_VARS) {
-        free(copy);
-        return 0;
-    }
-
-    strncpy(c->vars[c->var_count].name, name, MAX_NAME - 1);
-    c->vars[c->var_count].name[MAX_NAME - 1] = '\0';
-    c->vars[c->var_count].value = copy;
-    c->var_count++;
-
-    return 1;
-}
-
-static void diagnostic_header(Compiler *c, const char *code)
-{
-    fprintf(stderr, "\nERROR [%s]\n\n", code);
     fprintf(stderr, "CURRENT COMPILER FEELING:\n\n");
     fprintf(stderr, "    %s\n\n", mood_name(c->compiler_mood));
+
+    fprintf(stderr, "%s\n\n", message);
+
+    fprintf(stderr, "COMPILATION STATUS:\n\n");
+    fprintf(stderr, "    TERMINATED\n\n");
 }
 
 static int fail(Compiler *c, const char *code, const char *message)
 {
-    diagnostic_header(c, code);
-    fprintf(stderr, "%s\n\n", message);
-    fprintf(stderr, "COMPILATION STATUS:\n\n");
-    fprintf(stderr, "    TERMINATED\n\n");
+    diagnostic(c, code, message);
     return 0;
 }
 
-static int require_continuity(Compiler *c)
+static int add_output(Compiler *c, char *text)
 {
-    if (c->statements < DECLARATION_INTERVAL)
-        return 1;
-
-    if (c->statements % DECLARATION_INTERVAL != 0)
+    if (c->output_count >= MAX_OUTPUTS)
         return fail(
             c,
-            "AEDF-DECL-0000000000000047",
-            "MANDATORY ENTERPRISE-CONTINUITY DECLARATION ABSENT.\n\n"
-            "THE COMPILER HAS OBSERVED EXCESS COMPUTATIONAL ACTIVITY.\n\n"
-            "THE SPECIFICATION DOES NOT EXPLAIN WHY THIS MATTERS.\n\n"
-            "THE REQUIREMENT REMAINS MANDATORY."
+            "AEDF-OUT-0000000000000001",
+            "THE APPLICATION HAS EXCEEDED THE MAXIMUM "
+            "ENTERPRISE CHARACTER EMISSION ALLOCATION."
         );
+
+    c->outputs[c->output_count].text = text;
+    c->output_count++;
 
     return 1;
 }
 
-static int parse_application_identification(Compiler *c)
+static int parse_identification(Compiler *c)
 {
-    char *id = NULL;
+    char *name;
 
     if (!consume(c, "APPLICATION-IDENTIFICATION"))
         return 0;
@@ -349,55 +279,73 @@ static int parse_application_identification(Compiler *c)
         return fail(
             c,
             "AEDF-SYN-0000000000000001",
-            "APPLICATION IDENTIFICATION WAS ANNOUNCED WITHOUT A DECLARATION CHAMBER."
+            "APPLICATION IDENTIFICATION WAS NOT PROVIDED WITH "
+            "A VALID DECLARATION CHAMBER."
         );
 
     if (!consume(c, "APPLICATION-IDENTIFIER"))
         return fail(
             c,
             "AEDF-SYN-0000000000000002",
-            "APPLICATION IDENTIFIER WAS NOT PROVIDED."
+            "APPLICATION IDENTIFIER IS MISSING."
         );
 
     if (!consume(c, "=>="))
         return fail(
             c,
             "AEDF-SYN-0000000000000003",
-            "APPLICATION IDENTIFIER WAS NOT ASSIGNED USING THE REQUIRED ENTERPRISE ASSIGNMENT OPERATOR."
+            "APPLICATION IDENTIFIER DOES NOT SATISFY "
+            "ENTERPRISE ASSIGNMENT REQUIREMENTS."
         );
 
-    if (!consume_literal(c, &id))
+    if (!literal(c, &name))
         return fail(
             c,
             "AEDF-SYN-0000000000000004",
-            "APPLICATION IDENTIFIER MUST BE REPRESENTED AS AN ENTERPRISE CHARACTER SEQUENCE."
+            "APPLICATION IDENTIFIER MUST BE AN ENTERPRISE LITERAL."
         );
 
-    if (!consume(c, "!!!"))
+    if (!consume(c, "!!!")) {
+        free(name);
+
         return fail(
             c,
             "AEDF-SYN-0000000000000005",
-            "APPLICATION IDENTIFIER WAS NOT TERMINATED."
-        );
-
-    if (!consume(c, ";;;")) {
-        free(id);
-        return fail(
-            c,
-            "AEDF-SYN-0000000000000006",
-            "APPLICATION IDENTIFICATION DECLARATION CHAMBER WAS NOT CLOSED."
+            "APPLICATION IDENTIFIER WAS NOT PROPERLY TERMINATED."
         );
     }
 
-    printf("APPLICATION IDENTIFIED AS:\n\n    %s\n", id);
-    free(id);
+    if (!consume(c, ";;;")) {
+        free(name);
+
+        return fail(
+            c,
+            "AEDF-SYN-0000000000000006",
+            "APPLICATION IDENTIFICATION CHAMBER WAS NOT CLOSED."
+        );
+    }
+
+    snprintf(
+        c->application,
+        sizeof(c->application),
+        "%s",
+        name
+    );
+
+    free(name);
+
+    printf(
+        "APPLICATION IDENTIFIED AS:\n\n"
+        "    %s\n",
+        c->application
+    );
 
     return 1;
 }
 
 static int parse_feeling(Compiler *c)
 {
-    char *value = NULL;
+    char *value;
     Mood mood;
 
     if (!consume(c, "FEELING-DECLARATION"))
@@ -414,38 +362,55 @@ static int parse_feeling(Compiler *c)
         return fail(
             c,
             "AEDF-EMO-0000000000000002",
-            "THE PROGRAM FAILED TO DECLARE ITS EMOTIONAL CONDITION."
+            "PROGRAM FEELING WAS NOT DECLARED."
         );
 
     if (!consume(c, "=>="))
         return fail(
             c,
             "AEDF-EMO-0000000000000003",
-            "PROGRAM FEELING WAS NOT ASSIGNED THROUGH THE APPROVED EMOTIONAL ASSIGNMENT PROCEDURE."
+            "PROGRAM FEELING WAS NOT ASSIGNED."
         );
 
-    if (!consume_literal(c, &value))
+    if (!literal(c, &value))
         return fail(
             c,
             "AEDF-EMO-0000000000000004",
-            "PROGRAM FEELING MUST BE PROVIDED AS AN EMOTIONAL LITERAL."
+            "PROGRAM FEELING MUST BE AN EMOTIONAL LITERAL."
         );
 
-    mood = parse_mood(value);
-
     if (!strcmp(value, "AUTO")) {
-        c->program_mood = c->compiler_mood;
-        c->program_mood_set = 1;
-    } else if (mood >= 0) {
+        mood = parse_mood(mood_requirement(c->compiler_mood));
+
+        if (mood < 0) {
+            free(value);
+
+            return fail(
+                c,
+                "AEDF-EMO-0000000000000005",
+                "THE COMPILER COULD NOT DETERMINE "
+                "AN EMOTIONALLY COMPLIANT APPLICATION STATE."
+            );
+        }
+
         c->program_mood = mood;
         c->program_mood_set = 1;
     } else {
-        free(value);
-        return fail(
-            c,
-            "AEDF-EMO-0000000000000005",
-            "THE PROVIDED EMOTIONAL CONDITION IS NOT RECOGNIZED BY THE AEDF-90 EMOTIONAL REGISTRY."
-        );
+        mood = parse_mood(value);
+
+        if (mood < 0) {
+            free(value);
+
+            return fail(
+                c,
+                "AEDF-EMO-0000000000000006",
+                "THE APPLICATION HAS DECLARED AN EMOTION "
+                "UNKNOWN TO THE ENTERPRISE EMOTIONAL REGISTRY."
+            );
+        }
+
+        c->program_mood = mood;
+        c->program_mood_set = 1;
     }
 
     free(value);
@@ -453,28 +418,33 @@ static int parse_feeling(Compiler *c)
     if (!consume(c, "!!!"))
         return fail(
             c,
-            "AEDF-EMO-0000000000000006",
-            "EMOTIONAL DECLARATION WAS NOT TERMINATED."
+            "AEDF-EMO-0000000000000007",
+            "PROGRAM FEELING WAS NOT TERMINATED."
         );
 
     if (!consume(c, ";;;"))
         return fail(
             c,
-            "AEDF-EMO-0000000000000007",
+            "AEDF-EMO-0000000000000008",
             "EMOTIONAL DECLARATION CHAMBER WAS NOT CLOSED."
         );
 
-    if (!mood_compatible(c->compiler_mood, c->program_mood))
+    if (strcmp(
+        mood_requirement(c->compiler_mood),
+        mood_name(c->program_mood)
+    )) {
         return fail(
             c,
-            "AEDF-EMO-0000000000000421",
+            "AEDF-EMO-0000000000421",
             "EMOTIONAL COMPATIBILITY FAILURE.\n\n"
-            "THE PROGRAM'S EMOTIONAL CONDITION DOES NOT ALIGN WITH "
-            "THE CURRENT COMPILATION ENVIRONMENT."
+            "THE PROGRAM'S EMOTIONAL CONDITION DOES NOT ALIGN "
+            "WITH THE CURRENT COMPILATION ENVIRONMENT."
         );
+    }
 
     printf(
-        "PROGRAM EMOTIONAL CONDITION:\n\n    %s\n\n",
+        "PROGRAM EMOTIONAL CONDITION:\n\n"
+        "    %s\n",
         mood_name(c->program_mood)
     );
 
@@ -483,82 +453,94 @@ static int parse_feeling(Compiler *c)
 
 static int parse_output(Compiler *c)
 {
-    char *value = NULL;
+    char *text;
 
-    if (!consume(c, "CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE"))
+    if (!consume(
+        c,
+        "CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE"
+    ))
         return 0;
 
     if (!consume(c, "TO-BECOME"))
         return fail(
             c,
-            "AEDF-SYN-0000000010",
-            "CHARACTER SEQUENCE WAS NOT SUBJECTED TO THE REQUIRED ENTERPRISE TRANSFORMATION."
+            "AEDF-OUT-0000000000000001",
+            "CHARACTER SEQUENCE WAS NOT TRANSFORMED "
+            "INTO AN OUTPUT DELIVERABLE."
         );
 
     if (!consume(c, "OUTPUT-DELIVERABLE"))
         return fail(
             c,
-            "AEDF-SYN-0000000011",
+            "AEDF-OUT-0000000000000002",
             "OUTPUT DELIVERABLE WAS NOT ESTABLISHED."
         );
 
     if (!consume(c, "UPON"))
         return fail(
             c,
-            "AEDF-SYN-0000000012",
-            "OUTPUT DESTINATION WAS NOT DECLARED."
+            "AEDF-OUT-0000000000000003",
+            "OUTPUT DESTINATION WAS NOT IDENTIFIED."
         );
 
-    if (!consume(c, "STANDARD-CHARACTER-EMISSION-INTERFACE"))
+    if (!consume(
+        c,
+        "STANDARD-CHARACTER-EMISSION-INTERFACE"
+    ))
         return fail(
             c,
-            "AEDF-SYN-0000000013",
-            "STANDARD CHARACTER EMISSION INTERFACE WAS NOT IDENTIFIED."
+            "AEDF-OUT-0000000000000004",
+            "STANDARD CHARACTER EMISSION INTERFACE "
+            "WAS NOT IDENTIFIED."
         );
 
     if (!consume(c, "WHEREBY"))
         return fail(
             c,
-            "AEDF-SYN-0000000014",
-            "CHARACTER SEQUENCE WAS NOT ASSOCIATED WITH AN OUTPUT OBLIGATION."
+            "AEDF-OUT-0000000000000005",
+            "OUTPUT PAYLOAD WAS NOT ASSOCIATED "
+            "WITH ITS OUTPUT INTERFACE."
         );
 
-    if (!consume_literal(c, &value))
+    if (!literal(c, &text))
         return fail(
             c,
-            "AEDF-SYN-0000000015",
-            "OUTPUT CONTENT MUST BE PROVIDED AS A CHARACTER SEQUENCE."
+            "AEDF-OUT-0000000000000006",
+            "OUTPUT PAYLOAD MUST BE AN ENTERPRISE LITERAL."
         );
 
     if (!consume(c, "THEREFORE"))
         return fail(
             c,
-            "AEDF-SYN-0000000016",
-            "OUTPUT OBLIGATION DOES NOT CONTAIN THE REQUIRED CAUSAL QUALIFIER."
+            "AEDF-OUT-0000000000000007",
+            "OUTPUT OBLIGATION LACKS CAUSAL JUSTIFICATION."
         );
 
     if (!consume(c, "IMMEDIATELY"))
         return fail(
             c,
-            "AEDF-SYN-0000000017",
-            "OUTPUT DELIVERY HAS NOT BEEN DECLARED IMMEDIATE."
+            "AEDF-OUT-0000000000000008",
+            "OUTPUT OBLIGATION IS NOT IMMEDIATE."
         );
 
     if (!consume(c, "!!!")) {
-        free(value);
+        free(text);
+
         return fail(
             c,
-            "AEDF-SYN-0000000018",
+            "AEDF-OUT-0000000000000009",
             "OUTPUT OBLIGATION WAS NOT TERMINATED."
         );
     }
 
-    printf("%s\n", value);
-    free(value);
+    if (!add_output(c, text)) {
+        free(text);
+        return 0;
+    }
 
     c->statements++;
 
-    return require_continuity(c);
+    return 1;
 }
 
 static int parse_continuity(Compiler *c)
@@ -569,209 +551,92 @@ static int parse_continuity(Compiler *c)
     if (!consume(c, ":::"))
         return fail(
             c,
-            "AEDF-DECL-0000000050",
+            "AEDF-DECL-0000000000000001",
             "CONTINUITY DECLARATION CHAMBER WAS NOT OPENED."
         );
 
     if (!consume(c, "THE-PREVIOUS-COMPUTATIONAL-ACTIONS"))
         return fail(
             c,
-            "AEDF-DECL-0000000051",
-            "CONTINUITY DECLARATION DOES NOT IDENTIFY PREVIOUS COMPUTATIONAL ACTIONS."
+            "AEDF-DECL-0000000000000002",
+            "PREVIOUS COMPUTATIONAL ACTIONS WERE NOT IDENTIFIED."
         );
 
     if (!consume(c, "ARE-HEREBY"))
         return fail(
             c,
-            "AEDF-DECL-0000000052",
-            "CONTINUITY DECLARATION IS NOT FORMALLY ASSERTIVE."
+            "AEDF-DECL-0000000000000003",
+            "CONTINUITY ASSERTION LACKS FORMAL AUTHORITY."
         );
 
     if (!consume(c, "DECLARED"))
         return fail(
             c,
-            "AEDF-DECL-0000000053",
-            "CONTINUITY DECLARATION WAS NOT DECLARED."
+            "AEDF-DECL-0000000000000004",
+            "CONTINUITY WAS NOT DECLARED."
         );
 
     if (!consume(c, "TO-REMAIN"))
         return fail(
             c,
-            "AEDF-DECL-0000000054",
-            "CONTINUITY STATUS WAS NOT ESTABLISHED."
+            "AEDF-DECL-0000000000000005",
+            "CONTINUITY PERSISTENCE WAS NOT ESTABLISHED."
         );
 
     if (!consume(c, "GENERALLY"))
         return fail(
             c,
-            "AEDF-DECL-0000000055",
-            "CONTINUITY DECLARATION LACKS GENERALITY."
+            "AEDF-DECL-0000000000000006",
+            "CONTINUITY GENERALITY WAS NOT ESTABLISHED."
         );
 
     if (!consume(c, "CONSISTENT"))
         return fail(
             c,
-            "AEDF-DECL-0000000056",
-            "CONTINUITY DECLARATION IS NOT CONSISTENT."
+            "AEDF-DECL-0000000000000007",
+            "COMPUTATIONAL CONSISTENCY WAS NOT ESTABLISHED."
         );
 
     if (!consume(c, "WITH"))
         return fail(
             c,
-            "AEDF-DECL-0000000057",
-            "CONTINUITY DECLARATION HAS NO ASSOCIATED CONTEXT."
+            "AEDF-DECL-0000000000000008",
+            "CONTINUITY TARGET WAS NOT IDENTIFIED."
         );
 
     if (!consume(c, "APPLICATION-INTENT"))
         return fail(
             c,
-            "AEDF-DECL-0000000058",
+            "AEDF-DECL-0000000000000009",
             "APPLICATION INTENT WAS NOT REAFFIRMED."
         );
 
     if (!consume(c, "THEREFORE"))
         return fail(
             c,
-            "AEDF-DECL-0000000059",
-            "CONTINUITY DECLARATION LACKS CAUSAL FINALIZATION."
+            "AEDF-DECL-0000000000010",
+            "CONTINUITY CAUSALITY WAS NOT ESTABLISHED."
         );
 
     if (!consume(c, "!!!"))
         return fail(
             c,
-            "AEDF-DECL-0000000060",
+            "AEDF-DECL-0000000000011",
             "CONTINUITY DECLARATION WAS NOT TERMINATED."
         );
 
     if (!consume(c, ";;;"))
         return fail(
             c,
-            "AEDF-DECL-0000000061",
+            "AEDF-DECL-0000000000012",
             "CONTINUITY DECLARATION CHAMBER WAS NOT CLOSED."
         );
 
     c->declarations++;
     c->statements = 0;
 
-    printf("ENTERPRISE CONTINUITY STATUS: REAFFIRMED\n");
-
-    return 1;
-}
-
-static int parse_self_read(Compiler *c)
-{
-    char name[MAX_NAME];
-
-    if (!consume(c, "[[SELF]]"))
-        return 0;
-
-    if (!consume(c, "=>READ=>"))
-        return fail(
-            c,
-            "AEDF-SELF-0000000000000001",
-            "SELF SOURCE ACCESS WAS REQUESTED USING AN UNAUTHORIZED READ PROCEDURE."
-        );
-
-    if (!consume_identifier(c, name, sizeof(name)))
-        return fail(
-            c,
-            "AEDF-SELF-0000000000000002",
-            "SELF SOURCE DESTINATION MUST BE A VALID ENTERPRISE IDENTIFIER."
-        );
-
-    if (!consume(c, "!!!"))
-        return fail(
-            c,
-            "AEDF-SELF-0000000000000003",
-            "SELF SOURCE ACQUISITION WAS NOT TERMINATED."
-        );
-
-    if (!set_variable(c, name, c->source))
-        return fail(
-            c,
-            "AEDF-SELF-0000000000000004",
-            "THE PROGRAM ATTEMPTED TO REMEMBER ITSELF AND FAILED."
-        );
-
-    c->statements++;
-
-    return require_continuity(c);
-}
-
-static int parse_self_write(Compiler *c)
-{
-    char name[MAX_NAME];
-    char *value = NULL;
-    Variable *var;
-
-    if (!consume(c, "[[SELF]]"))
-        return 0;
-
-    if (!consume(c, "=>WRITE<="))
-        return fail(
-            c,
-            "AEDF-SELF-0000000000010",
-            "SELF MODIFICATION WAS NOT REQUESTED THROUGH THE APPROVED ENTERPRISE MUTATION OPERATOR."
-        );
-
-    skip_space(c);
-
-    if (c->source[c->pos] == '[' &&
-        c->source[c->pos + 1] == '[') {
-
-        if (!consume_identifier(c, name, sizeof(name)))
-            return fail(
-                c,
-                "AEDF-SELF-0000000011",
-                "SELF MODIFICATION SOURCE IDENTIFIER IS INVALID."
-            );
-
-        var = find_variable(c, name);
-
-        if (!var)
-            return fail(
-                c,
-                "AEDF-SELF-0000000012",
-                "SELF MODIFICATION REQUESTED A VARIABLE WHICH DOES NOT EXIST."
-            );
-
-        value = malloc(strlen(var->value) + 1);
-
-        if (!value)
-            return fail(
-                c,
-                "AEDF-SELF-0000000013",
-                "THE PROGRAM COULD NOT ALLOCATE MEMORY FOR ITS OWN EXISTENCE."
-            );
-
-        strcpy(value, var->value);
-    } else {
-        if (!consume_literal(c, &value))
-            return fail(
-                c,
-                "AEDF-SELF-0000000014",
-                "SELF MODIFICATION REQUIRES A SOURCE LITERAL OR SOURCE VARIABLE."
-            );
-    }
-
-    if (!consume(c, "!!!")) {
-        free(value);
-        return fail(
-            c,
-            "AEDF-SELF-0000000015",
-            "SELF MODIFICATION WAS NOT TERMINATED."
-        );
-    }
-
-    free(c->source);
-    c->source = value;
-    c->length = strlen(value);
-    c->pos = 0;
-    c->statements = 0;
-
     printf(
-        "SELF-MODIFICATION SUCCESSFUL.\n"
-        "THE APPLICATION HAS CHANGED ITS OWN SOURCE.\n"
+        "ENTERPRISE CONTINUITY STATUS: REAFFIRMED\n"
     );
 
     return 1;
@@ -793,14 +658,14 @@ static int parse_termination(Compiler *c)
         return fail(
             c,
             "AEDF-END-0000000000000002",
-            "APPLICATION HAS FAILED TO DECLARE ITS OWN TERMINATION."
+            "APPLICATION FAILED TO DECLARE TERMINATION."
         );
 
     if (!consume(c, "APPLICATION"))
         return fail(
             c,
             "AEDF-END-0000000000000003",
-            "TERMINATION OBJECT WAS NOT IDENTIFIED."
+            "TERMINATION TARGET WAS NOT IDENTIFIED."
         );
 
     if (!consume(c, "TO-BE"))
@@ -814,7 +679,7 @@ static int parse_termination(Compiler *c)
         return fail(
             c,
             "AEDF-END-0000000000000005",
-            "APPLICATION REFUSES TO CONFIRM SUCCESSFUL TERMINATION."
+            "APPLICATION REFUSES TO CONFIRM SUCCESS."
         );
 
     if (!consume(c, "CONCLUDED"))
@@ -828,14 +693,14 @@ static int parse_termination(Compiler *c)
         return fail(
             c,
             "AEDF-END-0000000000000007",
-            "TERMINATION REQUIRES A CAUSAL TERMINATION QUALIFIER."
+            "TERMINATION CAUSALITY WAS NOT ESTABLISHED."
         );
 
     if (!consume(c, "!!!"))
         return fail(
             c,
             "AEDF-END-0000000000000008",
-            "APPLICATION TERMINATION OBLIGATION WAS NOT TERMINATED."
+            "TERMINATION OBLIGATION WAS NOT TERMINATED."
         );
 
     if (!consume(c, ";;;"))
@@ -845,33 +710,22 @@ static int parse_termination(Compiler *c)
             "APPLICATION TERMINATION CHAMBER WAS NOT CLOSED."
         );
 
+    c->terminated = 1;
+
     return 1;
 }
 
 static int parse_program(Compiler *c)
 {
-    skip_space(c);
+    int found;
 
-    if (!parse_application_identification(c))
+    if (!parse_identification(c))
         return 0;
 
     skip_space(c);
 
-    if (strncmp(
-        c->source + c->pos,
-        "FEELING-DECLARATION",
-        strlen("FEELING-DECLARATION")
-    ) == 0) {
-        if (!parse_feeling(c))
-            return 0;
-    } else {
-        return fail(
-            c,
-            "AEDF-EMO-0000000000000000",
-            "APPLICATION FAILED TO DECLARE AN EMOTIONAL CONDITION.\n\n"
-            "AEDF-90 APPLICATIONS ARE NOT PERMITTED TO BE EMOTIONALLY NEUTRAL."
-        );
-    }
+    if (!parse_feeling(c))
+        return 0;
 
     for (;;) {
         skip_space(c);
@@ -879,109 +733,315 @@ static int parse_program(Compiler *c)
         if (!c->source[c->pos])
             break;
 
-        if (!strncmp(
-            c->source + c->pos,
-            "APPLICATION-TERMINATION",
-            strlen("APPLICATION-TERMINATION")
-        )) {
-            if (!parse_termination(c))
-                return 0;
-            break;
-        }
+        found = 0;
 
         if (!strncmp(
             c->source + c->pos,
             "ENTERPRISE-CONTINUITY-DECLARATION",
             strlen("ENTERPRISE-CONTINUITY-DECLARATION")
         )) {
+            found = 1;
+
             if (!parse_continuity(c))
                 return 0;
-            continue;
         }
 
-        if (!strncmp(
-            c->source + c->pos,
-            "CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE",
-            strlen("CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE")
-        )) {
+        if (!found &&
+            !strncmp(
+                c->source + c->pos,
+                "CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE",
+                strlen("CAUSE-THE-FOLLOWING-CHARACTER-SEQUENCE")
+            )) {
+            found = 1;
+
             if (!parse_output(c))
                 return 0;
-            continue;
         }
 
-        if (!strncmp(
-            c->source + c->pos,
-            "[[SELF]]=>READ=>",
-            strlen("[[SELF]]=>READ=>")
-        ) || !strncmp(
-            c->source + c->pos,
-            "[[SELF]]",
-            strlen("[[SELF]]")
-        )) {
-            size_t save = c->pos;
+        if (!found &&
+            !strncmp(
+                c->source + c->pos,
+                "APPLICATION-TERMINATION",
+                strlen("APPLICATION-TERMINATION")
+            )) {
+            found = 1;
 
-            if (parse_self_read(c))
-                continue;
+            if (!parse_termination(c))
+                return 0;
 
-            c->pos = save;
-
-            if (parse_self_write(c))
-                continue;
-
-            return 0;
+            break;
         }
 
+        if (!found)
+            return fail(
+                c,
+                "AEDF-SYN-0000000000009999",
+                "THE COMPILER HAS ENCOUNTERED A COMPUTATIONAL "
+                "CONSTRUCT WHICH IT DOES NOT RECOGNIZE.\n\n"
+                "THE CONSTRUCT MAY BE VALID.\n\n"
+                "THE COMPILER DOES NOT CARE."
+            );
+    }
+
+    if (!c->terminated)
         return fail(
             c,
-            "AEDF-SYN-0000000000009999",
-            "THE COMPILER HAS ENCOUNTERED A COMPUTATIONAL CONSTRUCT "
-            "WHICH IT DOES NOT RECOGNIZE.\n\n"
-            "THE CONSTRUCT MAY BE VALID.\n\n"
-            "THE COMPILER DOES NOT CARE."
+            "AEDF-END-0000000000010",
+            "APPLICATION REACHED THE END OF ITS SOURCE WITHOUT "
+            "FORMALLY CONCLUDING ITS EXISTENCE."
         );
-    }
 
     return 1;
 }
 
-static void free_compiler(Compiler *c)
+static void c_string(FILE *out, const char *text)
+{
+    const unsigned char *p = (const unsigned char *)text;
+
+    fputc('"', out);
+
+    while (*p) {
+        switch (*p) {
+            case '\\':
+                fputs("\\\\", out);
+                break;
+
+            case '"':
+                fputs("\\\"", out);
+                break;
+
+            case '\n':
+                fputs("\\n", out);
+                break;
+
+            case '\r':
+                fputs("\\r", out);
+                break;
+
+            case '\t':
+                fputs("\\t", out);
+                break;
+
+            default:
+                if (*p < 32 || *p > 126)
+                    fprintf(out, "\\x%02x", *p);
+                else
+                    fputc(*p, out);
+                break;
+        }
+
+        p++;
+    }
+
+    fputc('"', out);
+}
+
+static int generate_c(Compiler *c, const char *path)
+{
+    FILE *out;
+    int i;
+
+    out = fopen(path, "w");
+
+    if (!out)
+        return fail(
+            c,
+            "AEDF-CGEN-0000000000000001",
+            "THE ENTERPRISE C TRANSLATION UNIT COULD NOT BE CREATED."
+        );
+
+    fprintf(out, "#include <stdio.h>\n");
+    fprintf(out, "#include <stdlib.h>\n");
+    fprintf(out, "\n");
+
+    fprintf(out, "#define AEDF_ENTERPRISE_SUCCESS 0\n");
+    fprintf(out, "#define AEDF_ENTERPRISE_CONFIDENCE 61\n");
+    fprintf(out, "\n");
+
+    fprintf(out, "static const char *aedf90_application = ");
+
+    c_string(out, c->application);
+
+    fprintf(out, ";\n");
+
+    fprintf(
+        out,
+        "static const char *aedf90_feeling = "
+    );
+
+    c_string(out, mood_name(c->program_mood));
+
+    fprintf(out, ";\n\n");
+
+    fprintf(
+        out,
+        "static void aedf90_emit(const char *aedf90_payload)\n"
+        "{\n"
+        "    fputs(aedf90_payload, stdout);\n"
+        "    fputc('\\n', stdout);\n"
+        "}\n\n"
+    );
+
+    fprintf(
+        out,
+        "int main(void)\n"
+        "{\n"
+    );
+
+    fprintf(
+        out,
+        "    (void)aedf90_application;\n"
+        "    (void)aedf90_feeling;\n"
+        "    (void)AEDF_ENTERPRISE_CONFIDENCE;\n\n"
+    );
+
+    for (i = 0; i < c->output_count; i++) {
+        fprintf(out, "    aedf90_emit(");
+        c_string(out, c->outputs[i].text);
+        fprintf(out, ");\n");
+    }
+
+    fprintf(
+        out,
+        "\n"
+        "    return AEDF_ENTERPRISE_SUCCESS;\n"
+        "}\n"
+    );
+
+    fclose(out);
+
+    return 1;
+}
+
+static void cleanup(Compiler *c)
 {
     int i;
 
-    for (i = 0; i < c->var_count; i++)
-        free(c->vars[i].value);
+    for (i = 0; i < c->output_count; i++)
+        free(c->outputs[i].text);
 
     free(c->source);
+}
+
+static void usage(const char *program)
+{
+    fprintf(
+        stderr,
+        "AEDF-90 ADVANCED ENTERPRISE DEVELOPMENT FRAMEWORK\n\n"
+        "USAGE:\n\n"
+        "    %s <source.aedf-90> [-o executable]\n"
+        "    %s <source.aedf-90> --keep-c\n\n"
+        "OPTIONS:\n\n"
+        "    -o <file>       Establish native enterprise artifact name\n"
+        "    --keep-c        Preserve generated C translation unit\n"
+        "    --help          Display this computational guidance\n",
+        program,
+        program
+    );
 }
 
 int main(int argc, char **argv)
 {
     Compiler compiler;
+    const char *source_path;
+    const char *output_path;
+    char c_path[4096];
+    char command[8192];
+    int keep_c;
+    int i;
     int result;
 
     memset(&compiler, 0, sizeof(compiler));
 
-    if (argc != 2) {
+    source_path = NULL;
+    output_path = NULL;
+    keep_c = 0;
+
+    for (i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--help")) {
+            usage(argv[0]);
+            return 0;
+        }
+
+        if (!strcmp(argv[i], "--keep-c")) {
+            keep_c = 1;
+            continue;
+        }
+
+        if (!strcmp(argv[i], "-o")) {
+            if (i + 1 >= argc) {
+                fprintf(
+                    stderr,
+                    "ERROR: OUTPUT ARTIFACT DESTINATION WAS OMITTED.\n"
+                );
+
+                return 1;
+            }
+
+            output_path = argv[++i];
+            continue;
+        }
+
+        if (!source_path) {
+            source_path = argv[i];
+            continue;
+        }
+
         fprintf(
             stderr,
-            "AEDF-90 COMPILATION INTERFACE\n\n"
-            "USAGE:\n\n"
-            "    %s APPLICATION.AEDF\n\n"
-            "ARGUMENT COUNT COMPLIANCE FAILURE.\n",
-            argv[0]
+            "ERROR: EXCESS COMMAND LINE COMPUTATIONAL MATERIAL.\n"
         );
+
         return 1;
     }
 
-    compiler.source = read_file(argv[1], &compiler.length);
+    if (!source_path) {
+        usage(argv[0]);
+        return 1;
+    }
+
+    if (!output_path) {
+        size_t length = strlen(source_path);
+
+        output_path = "a.out";
+
+        if (length > 9 &&
+            !strcmp(source_path + length - 9, ".aedf-90")) {
+            static char generated_name[4096];
+
+            if (length - 9 >= sizeof(generated_name) - 1) {
+                fprintf(
+                    stderr,
+                    "ERROR: SOURCE NAME EXCEEDS ENTERPRISE NAMING CAPACITY.\n"
+                );
+
+                return 1;
+            }
+
+            memcpy(
+                generated_name,
+                source_path,
+                length - 9
+            );
+
+            generated_name[length - 9] = '\0';
+
+            output_path = generated_name;
+        }
+    }
+
+    compiler.source = read_file(
+        source_path,
+        &compiler.length
+    );
 
     if (!compiler.source) {
         fprintf(
             stderr,
             "ERROR [AEDF-IO-0000000000000001]\n\n"
-            "THE REQUESTED APPLICATION SOURCE COULD NOT BE ACQUIRED.\n\n"
-            "THE FILE MAY NOT EXIST.\n"
+            "THE REQUESTED APPLICATION SOURCE COULD NOT BE ACQUIRED.\n"
         );
+
         return 1;
     }
 
@@ -998,40 +1058,104 @@ int main(int argc, char **argv)
         "    %s\n\n"
         "EMOTIONAL ALIGNMENT REQUIREMENT:\n\n"
         "    %s\n\n"
-        "MANDATORY CONTINUITY INTERVAL:\n\n"
-        "    %d EXECUTABLE STATEMENTS\n\n"
         "COMMENCING COMPUTATIONAL COMPLIANCE PROCESS...\n\n",
         mood_name(compiler.compiler_mood),
-        mood_alignment(compiler.compiler_mood),
-        DECLARATION_INTERVAL
+        mood_requirement(compiler.compiler_mood)
     );
 
     result = parse_program(&compiler);
 
-    if (result) {
-        printf(
-            "\n"
-            "================================================================\n"
-            "AEDF-90 COMPILATION REPORT\n"
-            "================================================================\n\n"
-            "SOURCE STATUS:\n\n"
-            "    ACCEPTED\n\n"
-            "SEMANTIC STATUS:\n\n"
-            "    QUESTIONABLE\n\n"
-            "EMOTIONAL STATUS:\n\n"
-            "    %s\n\n"
-            "ENTERPRISE CONFIDENCE:\n\n"
-            "    61%%\n\n"
-            "COMPILER FEELING:\n\n"
-            "    %s\n\n"
-            "COMPILATION RESULT:\n\n"
-            "    SUCCESS\n\n",
-            mood_name(compiler.program_mood),
-            mood_name(compiler.compiler_mood)
-        );
+    if (!result) {
+        cleanup(&compiler);
+        return 1;
     }
 
-    free_compiler(&compiler);
+    snprintf(
+        c_path,
+        sizeof(c_path),
+        ".aedf90-%ld.c",
+        (long)getpid()
+    );
 
-    return result ? 0 : 1;
+    printf(
+        "\n"
+        "================================================================\n"
+        "AEDF-90 NATIVE TRANSLATION\n"
+        "================================================================\n\n"
+        "TARGET LANGUAGE:\n\n"
+        "    C\n\n"
+        "TRANSLATION UNIT:\n\n"
+        "    %s\n\n"
+        "NATIVE ARTIFACT:\n\n"
+        "    %s\n\n"
+        "EMOTIONAL STATUS:\n\n"
+        "    %s\n\n"
+        "ENTERPRISE CONFIDENCE:\n\n"
+        "    61%%\n\n"
+        "GENERATING STRATEGIC C REPRESENTATION...\n",
+        c_path,
+        output_path,
+        mood_name(compiler.program_mood)
+    );
+
+    if (!generate_c(&compiler, c_path)) {
+        cleanup(&compiler);
+        return 1;
+    }
+
+    printf(
+        "C TRANSLATION:\n\n"
+        "    SUCCESS\n\n"
+        "INVOLVING SYSTEM COMPILER...\n\n"
+    );
+
+    snprintf(
+        command,
+        sizeof(command),
+        "cc -std=c11 -O2 -o \"%s\" \"%s\"",
+        output_path,
+        c_path
+    );
+
+    result = system(command);
+
+    if (result != 0) {
+        diagnostic(
+            &compiler,
+            "AEDF-CGEN-0000000000000099",
+            "THE GENERATED C TRANSLATION UNIT WAS REJECTED "
+            "BY THE NATIVE COMPILATION ENVIRONMENT.\n\n"
+            "THIS MAY INDICATE A FAILURE OF ENTERPRISE ALIGNMENT."
+        );
+
+        if (!keep_c)
+            remove(c_path);
+
+        cleanup(&compiler);
+
+        return 1;
+    }
+
+    if (!keep_c)
+        remove(c_path);
+
+    printf(
+        "NATIVE COMPILATION:\n\n"
+        "    SUCCESS\n\n"
+        "EXECUTABLE:\n\n"
+        "    %s\n\n"
+        "SOURCE STATUS:\n\n"
+        "    ACCEPTED\n\n"
+        "SEMANTIC STATUS:\n\n"
+        "    QUESTIONABLE\n\n"
+        "COMPILATION RESULT:\n\n"
+        "    SUCCESS\n\n"
+        "THE ENTERPRISE ARTIFACT HAS BEEN GENERATED.\n"
+        "THE COMPILER HAS DECIDED NOT TO INVESTIGATE FURTHER.\n",
+        output_path
+    );
+
+    cleanup(&compiler);
+
+    return 0;
 }
