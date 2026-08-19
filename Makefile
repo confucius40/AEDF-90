@@ -1,5 +1,5 @@
 CC := gcc
-CFLAGS := -std=c11 -Wall -Wextra -O2
+CFLAGS := -std=c89 -Wall -Wextra -O2
 TARGET := aedf90
 SOURCE := aedf.c
 
